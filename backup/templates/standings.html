@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center mb-4">League Standings</h1>
+    {% for division, teams in standings.items() %}
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h2 class="h5 mb-0">{{ division }}</h2>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Rank</th>
+                        <th>Team</th>
+                        <th>GP</th>
+                        <th>W</th>
+                        <th>L</th>
+                        <th>SOW</th>
+                        <th>SOL</th>
+                        <th>PTS</th>
+                        <th>PIMs</th>
+                        <th>Streak</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for team in teams %}
+                    <tr>
+                        <td>{{ team.rank }}</td>
+                        <td>{{ team.team }}</td>
+                        <td>{{ team.gp }}</td>
+                        <td>{{ team.w }}</td>
+                        <td>{{ team.l }}</td>
+                        <td>{{ team.sow }}</td>
+                        <td>{{ team.sol }}</td>
+                        <td><strong>{{ team.pts }}</strong></td>
+                        <td>{{ team.pims }}</td>
+                        <td>{{ team.streak }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %} 

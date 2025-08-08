@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% block title %}Game {{ game.away_team }} vs {{ game.home_team }} · Reno Ice Adult League{% endblock %}
+{% block extra_head %}
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { border: 1px solid #eef2f6; box-shadow: 0 8px 18px rgba(16,24,40,0.06); }
+        .card-header { font-size: 1.1em; letter-spacing: .2px; }
+        .display-4 { font-size: 2.6rem; font-weight: 800; }
+        .list-group-item { font-size: 1.02em; }
+        .alert-success { background: #eaffea; border-color: #198754; color: #198754; }
+        .alert-danger { background: #ffeaea; border-color: #dc3545; color: #dc3545; }
+        .badge.bg-primary, .badge.bg-success { font-size: 1em; }
+        /* Add max width to player list items */
+        .list-group-item span {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        /* Hide digits in team names */
+        .team-name {
+            font-weight: bold;
+        }
+        @media (max-width: 767px) {
+            .display-4 { font-size: 2rem; }
+        }
+        .player-num-box {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        .player-num-goal {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+        .player-num-penalty {
+            background-color: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+        .event-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .event-details {
+            flex-grow: 1;
+        }
+        /* Enhanced event styling for better readability */
+        .period-header {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .event-card {
+            border-radius: 10px;
+            margin-bottom: 8px;
+            padding: 10px 15px;
+            box-shadow: 0 8px 18px rgba(16,24,40,0.06);
+        }
+        .goal-card {
+            background: linear-gradient(135deg, #d1e7dd, #f8fff9);
+            border-left: 4px solid #198754;
+        }
+        .penalty-card {
+            background: linear-gradient(135deg, #f8d7da, #fff5f5);
+            border-left: 4px solid #dc3545;
+        }
+        .event-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0;
+        }
+        .event-player {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-right: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .goal-player {
+            color: #0f5132;
+            border: 2px solid #198754;
+        }
+        .penalty-player {
+            color: #842029;
+            border: 2px solid #dc3545;
+        }
+        .event-time {
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        .event-type {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .assists-section {
+            display: inline-block;
+            margin-left: 15px;
+        }
+        .assist-player {
+            display: inline-block;
+            background: #198754;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 8px;
+            margin: 0 2px;
+            font-size: 0.85em;
+        }
+        .penalty-details {
+            display: inline-block;
+            margin-left: 15px;
+        }
+        .penalty-infraction {
+            font-weight: bold;
+            color: #842029;
+        }
+        .penalty-duration {
+            background: #dc3545;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.9em;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-3">
+  <a href="{{ url_for('index') }}" class="btn btn-outline-primary mb-3">
+    <i class="fas fa-arrow-left"></i> Back to Schedule
+  </a>
+  <!-- Game Header -->
+  <div class="card shadow mb-4">
+    <div class="card-body p-3">
+      <div class="row align-items-center text-center">
+        <div class="col-5">
+          <div class="fw-bold text-primary team-name" style="font-size:2.1em;">
+            <i class="fas fa-plane"></i>
+            {{ game.away_team or 'Away Team' }}
+          </div>
+          <div class="display-4 text-primary">{{ game.away_score or '0' }}</div>
+        </div>
+        <div class="col-2">
+          <span class="fs-2 text-secondary"><i class="fas fa-hockey-puck"></i></span>
+          <div class="text-center mt-2">
+            <div class="mb-1"><span class="badge rounded-pill text-bg-light border"><i class="fas fa-calendar text-primary me-1"></i>{{ game.display_date or game.date or 'TBD' }}</span></div>
+            <div><span class="badge rounded-pill text-bg-light border"><i class="fas fa-clock text-primary me-1"></i>{{ game.time or 'TBD' }}</span></div>
+          </div>
+        </div>
+        <div class="col-5">
+          <div class="fw-bold text-success team-name" style="font-size:2.1em;">
+            <i class="fas fa-house"></i>
+            {{ game.home_team or 'Home Team' }}
+          </div>
+          <div class="display-4 text-success">{{ game.home_score or '0' }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Teams Side by Side -->
+  <div class="row g-3">
+    <!-- Away Team -->
+    <div class="col-12 col-md-6">
+      <div class="card border-primary mb-3">
+        <div class="card-header bg-primary text-white fw-bold">
+          <i class="fas fa-plane"></i> <span class="team-name">{{ game.away_team or 'Away Team' }}</span> <span class="float-end">Score: {{ game.away_score or '0' }}</span>
+        </div>
+        <div class="card-body">
+          <h6 class="text-primary">Players</h6>
+          <ul class="list-group mb-3">
+            {% if game.away_players %}
+              {% for player in game.away_players %}
+                {% if player and player.name and ('#' not in player.name) %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <span>
+                    <span class="badge bg-primary me-2">{{ player.number or '' }}</span>
+                    {{ player.name }}
+                    {% if player.position and player.position == 'G' %}
+                      <span class="badge bg-success ms-2">Goalie</span>
+                    {% endif %}
+                  </span>
+                </li>
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <li class="list-group-item">No players available</li>
+            {% endif %}
+          </ul>
+          {% if game.away_goals or game.away_penalties %}
+              <h6 class="text-primary">Events</h6>
+              
+              {% if game.away_goals %}
+                  {% for period, goals in game.away_goals|groupby('period') %}
+                      <div class="period-header">
+                          <i class="fas fa-clock"></i> Period {{ period }} - Goals
+                      </div>
+                      {% for goal in goals %}
+                          <div class="event-card goal-card">
+                              <div class="event-header">
+                                  <span class="event-player goal-player">
+                                      #{{ goal.number }}
+                                  </span>
+                                  <span class="event-time">{{ goal.time }}</span>
+                                  <span class="event-type">
+                                      <i class="fas fa-hockey-puck"></i>
+                                      Goal
+                                  </span>
+                                  {% if goal.assists %}
+                                      <span class="assists-section">
+                                          <strong><i class="fas fa-handshake"></i> Assists:</strong>
+                                          {% for assist in goal.assists %}
+                                              <span class="assist-player">#{{ assist }}</span>
+                                          {% endfor %}
+                                      </span>
+                                  {% endif %}
+                              </div>
+                          </div>
+                      {% endfor %}
+                  {% endfor %}
+              {% endif %}
+              
+              {% if game.away_penalties %}
+                  {% for period, penalties in game.away_penalties|groupby('period') %}
+                      {% for penalty in penalties %}
+                          {% if penalty.period and penalty.period.isdigit() and penalty.infraction and "League:" not in penalty.infraction and "Attendance:" not in penalty.infraction %}
+                              {% if loop.first %}
+                                  <div class="period-header">
+                                      <i class="fas fa-clock"></i> Period {{ period }} - Penalties
+                                  </div>
+                              {% endif %}
+                              <div class="event-card penalty-card">
+                                  <div class="event-header">
+                                    <span class="event-player penalty-player">#{{ penalty.number }}</span>
+                                    <span class="event-time">{{ penalty.time }}</span>
+                                    {% set clean = penalty.infraction|replace('#', '')|replace(penalty.number, '')|trim %}
+                                    <span class="event-type">
+                                      <i class="fas fa-exclamation-triangle text-danger me-1"></i>{{ clean }}
+                                    </span>
+                                    <span class="penalty-duration">{{ penalty.minutes }} min</span>
+                                  </div>
+                              </div>
+                          {% endif %}
+                      {% endfor %}
+                  {% endfor %}
+              {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <!-- Home Team -->
+    <div class="col-12 col-md-6">
+      <div class="card border-success mb-3">
+        <div class="card-header bg-success text-white fw-bold">
+          <i class="fas fa-house"></i> <span class="team-name">{{ game.home_team or 'Home Team' }}</span> <span class="float-end">Score: {{ game.home_score or '0' }}</span>
+        </div>
+        <div class="card-body">
+          <h6 class="text-success">Players</h6>
+          <ul class="list-group mb-3">
+            {% if game.home_players %}
+              {% for player in game.home_players %}
+                {% if player and player.name and ('#' not in player.name) %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <span>
+                    <span class="badge bg-success me-2">{{ player.number or '' }}</span>
+                    {{ player.name }}
+                    {% if player.position and player.position == 'G' %}
+                      <span class="badge bg-primary ms-2">Goalie</span>
+                    {% endif %}
+                  </span>
+                </li>
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <li class="list-group-item">No players available</li>
+            {% endif %}
+          </ul>
+          {% if game.home_goals or game.home_penalties %}
+              <h6 class="text-success">Events</h6>
+              
+              {% if game.home_goals %}
+                  {% for period, goals in game.home_goals|groupby('period') %}
+                      <div class="period-header">
+                          <i class="fas fa-clock"></i> Period {{ period }} - Goals
+                      </div>
+                      {% for goal in goals %}
+                          <div class="event-card goal-card">
+                              <div class="event-header">
+                                  <span class="event-player goal-player">
+                                      #{{ goal.number }}
+                                  </span>
+                                  <span class="event-time">{{ goal.time }}</span>
+                                  <span class="event-type">
+                                      <i class="fas fa-hockey-puck"></i>
+                                      Goal
+                                  </span>
+                                  {% if goal.assists %}
+                                      <span class="assists-section">
+                                          <strong><i class="fas fa-handshake"></i> Assists:</strong>
+                                          {% for assist in goal.assists %}
+                                              <span class="assist-player">#{{ assist }}</span>
+                                          {% endfor %}
+                                      </span>
+                                  {% endif %}
+                              </div>
+                          </div>
+                      {% endfor %}
+                  {% endfor %}
+              {% endif %}
+              
+              {% if game.home_penalties %}
+                  {% for period, penalties in game.home_penalties|groupby('period') %}
+                      {% for penalty in penalties %}
+                          {% if penalty.period and penalty.period.isdigit() and penalty.infraction and "League:" not in penalty.infraction and "Attendance:" not in penalty.infraction %}
+                              {% if loop.first %}
+                                  <div class="period-header">
+                                      <i class="fas fa-clock"></i> Period {{ period }} - Penalties
+                                  </div>
+                              {% endif %}
+                              <div class="event-card penalty-card">
+                                  <div class="event-header">
+                                      <span class="event-player penalty-player">#{{ penalty.number }}</span>
+                                      <span class="event-time">{{ penalty.time }}</span>
+                                      {% set clean = penalty.infraction|replace('#', '')|replace(penalty.number, '')|trim %}
+                                      <span class="event-type">
+                                        <i class="fas fa-exclamation-triangle text-danger me-1"></i>{{ clean }}
+                                      </span>
+                                      <span class="penalty-duration">{{ penalty.minutes }} min</span>
+                                  </div>
+                              </div>
+                          {% endif %}
+                      {% endfor %}
+                  {% endfor %}
+              {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

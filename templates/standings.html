@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center mb-4">League Standings</h1>
+    {% for division, teams in standings.items() %}
+    <div class="card mb-4" style="border:1px solid #eef2f6; box-shadow: 0 8px 18px rgba(16,24,40,0.06);">
+        <div class="card-header bg-white">
+            <h2 class="h6 mb-0"><span class="league-pill">{{ division }}</span></h2>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                    <tr>
+                        <th>Rank</th>
+                        <th>Team</th>
+                        <th>GP</th>
+                        <th>W</th>
+                        <th>L</th>
+                        <th>SOW</th>
+                        <th>SOL</th>
+                        <th>PTS</th>
+                        <th>PIMs</th>
+                        <th>Streak</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for team in teams %}
+                    <tr>
+                        <td class="fw-bold text-secondary">{{ team.rank }}</td>
+                        <td class="fw-semibold">{{ team.team }}</td>
+                        <td>{{ team.gp }}</td>
+                        <td>{{ team.w }}</td>
+                        <td>{{ team.l }}</td>
+                        <td>{{ team.sow }}</td>
+                        <td>{{ team.sol }}</td>
+                        <td><span class="badge rounded-pill text-bg-primary">{{ team.pts }}</span></td>
+                        <td>{{ team.pims }}</td>
+                        <td>{{ team.streak }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %} 

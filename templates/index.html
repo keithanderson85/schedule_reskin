@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule · Reno Ice Adult League{% endblock %}
+{% block extra_head %}
+<style>
+    .game-card {
+        background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+        border: 1px solid #eef2f6;
+        border-radius: 16px;
+        box-shadow: 0 8px 18px rgba(16,24,40,0.06);
+        margin-bottom: 18px;
+        padding: 18px 14px 14px 14px;
+        transition: transform 0.2s;
+        cursor: pointer;
+    }
+    .game-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 32px rgba(16,24,40,0.12);
+    }
+    .game-header-row {
+        font-size: 0.95em;
+        color: #667085;
+        margin-bottom: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .matchup {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2em;
+    }
+    .team-row {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .team-name {
+        font-weight: 600;
+        font-size: 1.1em;
+        color: #101828;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .team-location-icon {
+        font-size: 0.9em;
+        color: #6c757d;
+    }
+    .home-icon {
+        color: #198754;
+    }
+    .away-icon {
+        color: #0d6efd;
+    }
+    .score-badge {
+        font-weight: 700;
+        font-size: 1.15em;
+        color: #0b5ed7;
+        background: #eaf2ff;
+        border: 1px solid #d7e6ff;
+        border-radius: 10px;
+        padding: 4px 14px;
+        min-width: 36px;
+        text-align: center;
+        margin-left: 8px;
+    }
+    .vs-icon { color: #0d6efd; font-size: 1.1em; margin: 0.3em 0; opacity: 0.8; }
+    .game-info {
+        color: #667085;
+        font-size: 0.9em;
+    }
+    .vs {
+        color: #6c757d;
+        font-weight: 500;
+        margin: 0 10px;
+        text-align: center;
+        min-width: 30px;
+    }
+    .puck-icon {
+        color: #0d6efd;
+        font-size: 1.2em;
+        margin: 0 15px;
+    }
+    .filters { background: #ffffff; border: 1px solid #eef2f6; border-radius: 12px; box-shadow: 0 8px 18px rgba(16,24,40,0.06); padding: 16px 16px 6px 16px; margin-bottom: 20px; }
+    .loading {
+        text-align: center;
+        padding: 20px;
+        color: #667085;
+    }
+    .error {
+        color: #dc3545;
+        text-align: center;
+        padding: 20px;
+    }
+    .no-games {
+        text-align: center;
+        padding: 20px;
+        color: #667085;
+    }
+    .game-details {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+    }
+    @media (max-width: 600px) {
+        .game-card {
+            padding: 12px 6px 10px 6px;
+        }
+        .team-name {
+            font-size: 1em;
+        }
+        .score-badge {
+            font-size: 1.1em;
+            min-width: 30px;
+        }
+    }
+    .game-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    .game-link:hover {
+        color: inherit;
+    }
+    .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 10px; font-weight: 600; font-size: 0.8rem; border: 1px solid; }
+    .chip-live { color: #dc3545; background: #fff2f2; border-color: #ffd6d9; }
+    .chip-final { color: #198754; background: #ecfdf3; border-color: #abdfc2; }
+    .chip-upcoming { color: #0d6efd; background: #eaf2ff; border-color: #d7e6ff; }
+    .league-pill { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; background: #eef2f6; color: #344054; border: 1px solid #e4e7ec; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="filters">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label for="league" class="form-label">League</label>
+            <select class="form-select" id="league">
+                <option value="ALL">All Leagues</option>
+                <option value="A">Senior A</option>
+                <option value="B">Senior B</option>
+                <option value="C">Senior C</option>
+                <option value="D">Senior D</option>
+                <option value="E">Senior E</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="season" class="form-label">Season</label>
+            <select class="form-select" id="season">
+                <option value="5" selected>Summer 2025</option>
+                <option value="4">Spring 2025</option>
+                <option value="3">Winter 2024-2025</option>
+                <option value="2">Fall 2024</option>
+                <option value="1">Summer 2024</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="team" class="form-label">Team</label>
+            <select class="form-select" id="team">
+                <option value="">All Teams</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<div id="loading" class="loading" style="display: none;">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2">Loading schedule...</p>
+</div>
+
+<div id="error" class="error" style="display: none;"></div>
+<div id="no-games" class="no-games" style="display: none;">No games found for the selected filters.</div>
+
+<div id="schedule"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const BASE_URL = "https://stats.renoice.timetoscore.com";
+
+    function updateSchedule() {
+        const league = document.getElementById('league').value;
+        const season = document.getElementById('season').value;
+        const team = document.getElementById('team').value;
+        
+        console.log('Updating schedule with:', { league, season, team });
+        
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('error').style.display = 'none';
+        document.getElementById('no-games').style.display = 'none';
+        document.getElementById('schedule').innerHTML = '';
+        
+        fetch(`/api/schedule/${league}/${season}`)
+            .then(response => {
+                console.log('Response:', response);
+                return response.json();
+            })
+            .then(games => {
+                console.log('Games:', games);
+                processGames(games);
+            })
+            .catch(error => {
+                console.error('Error fetching schedule:', error);
+                handleError(error);
+            });
+    }
+
+    function groupBy(items, key) {
+        return items.reduce((acc, item) => {
+            const k = item[key] || 'Unknown';
+            (acc[k] ||= []).push(item);
+            return acc;
+        }, {});
+    }
+
+    function processGames(games) {
+        document.getElementById('loading').style.display = 'none';
+        
+        // Filter out games with empty team names
+        games = games.filter(game => game.away_team && game.home_team && game.away_team.trim() && game.home_team.trim());
+        
+        if (games.length === 0) {
+            document.getElementById('no-games').style.display = 'block';
+            return;
+        }
+        
+        // Update team filter options
+        const teams = new Set();
+        games.forEach(game => {
+            teams.add(game.away_team);
+            teams.add(game.home_team);
+        });
+        
+        const teamSelect = document.getElementById('team');
+        const currentTeam = teamSelect.value;
+        teamSelect.innerHTML = '<option value="">All Teams</option>';
+        Array.from(teams).sort().forEach(teamName => {
+            const option = document.createElement('option');
+            option.value = teamName;
+            option.textContent = teamName;
+            if (teamName === currentTeam && currentTeam !== '') {
+                option.selected = true;
+            }
+            teamSelect.appendChild(option);
+        });
+        
+        // Filter games by team if selected
+        const filteredGames = currentTeam ? games.filter(game => 
+            game.away_team === currentTeam || game.home_team === currentTeam
+        ) : games;
+        
+        if (filteredGames.length === 0) {
+            document.getElementById('no-games').style.display = 'block';
+            return;
+        }
+
+        const scheduleDiv = document.getElementById('schedule');
+        scheduleDiv.innerHTML = ''; // Clear existing content
+
+        // Group by date_key for stable grouping, but display display_date
+        const groups = groupBy(filteredGames, 'date_key');
+        const sortedDates = Object.keys(groups).sort((a,b) => a.localeCompare(b));
+        sortedDates.forEach(dateKey => {
+            const section = document.createElement('div');
+            const header = document.createElement('h5');
+            header.className = 'mb-3 mt-4';
+            const sample = groups[dateKey][0];
+            header.innerHTML = `<span class="league-pill"><i class=\"fas fa-calendar-day me-1\"></i>${sample.display_date || dateKey}</span>`;
+            section.appendChild(header);
+
+            groups[dateKey]
+              .sort((a,b) => (a.sort_ts||0) - (b.sort_ts||0))
+              .forEach(game => {
+                const gameCard = document.createElement('div');
+                gameCard.className = 'game-card';
+
+                const gameLink = document.createElement('a');
+                if (game.game_id) {
+                    gameLink.href = `/game/${game.game_id}`;
+                    gameLink.className = 'game-link';
+                } else {
+                    gameLink.href = 'javascript:void(0);';
+                    gameLink.className = 'game-link disabled';
+                    gameLink.style.pointerEvents = 'none';
+                    gameLink.style.opacity = '0.6';
+                }
+
+                // Status chip: Final if both scores are set and not '-'; Upcoming otherwise
+                let statusChip = '<span class="chip chip-upcoming"><i class="fas fa-clock"></i> Upcoming</span>';
+                const bothScores = (game.away_score && game.away_score !== '-') && (game.home_score && game.home_score !== '-');
+                if (bothScores) {
+                    statusChip = '<span class="chip chip-final"><i class="fas fa-flag-checkered"></i> Final</span>';
+                }
+
+                gameLink.innerHTML = `
+                    <div class="game-header-row">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span>${game.time}</span>
+                            ${statusChip}
+                            <span class="league-pill">${game.level}</span>
+                            ${game.rink ? `<span class=\"text-muted\"><i class=\"fas fa-location-dot me-1\"></i>${game.rink}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="matchup">
+                        <div class="team-row">
+                            <span class="team-name">
+                                <i class="fas fa-plane team-location-icon away-icon"></i>
+                                ${game.away_team}
+                            </span>
+                            <span class="score-badge">${game.away_score || '-'}</span>
+                        </div>
+                        <div class="vs-icon"><i class="fas fa-hockey-puck"></i></div>
+                        <div class="team-row">
+                            <span class="team-name">
+                                <i class="fas fa-house team-location-icon home-icon"></i>
+                                ${game.home_team}
+                            </span>
+                            <span class="score-badge">${game.home_score || '-'}</span>
+                        </div>
+                    </div>
+                `;
+
+                gameCard.appendChild(gameLink);
+                section.appendChild(gameCard);
+              });
+
+            scheduleDiv.appendChild(section);
+        });
+    }
+
+    function handleError(error) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').style.display = 'block';
+        document.getElementById('error').textContent = 'Error loading schedule. Please try again.';
+        console.error('Error:', error);
+    }
+
+    document.getElementById('league').addEventListener('change', updateSchedule);
+    document.getElementById('season').addEventListener('change', updateSchedule);
+    document.getElementById('team').addEventListener('change', updateSchedule);
+    
+    // Initial load
+    updateSchedule();
+</script>
+{% endblock %} 
